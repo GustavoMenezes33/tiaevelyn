@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ s.display_name }}{% endblock %}
+{% block content %}
+<div class="sheet">
+  <a class="small" href="{% url 'teacher_students' %}">Voltar para alunos</a>
+  <h1 class="section-title" style="margin-top:.5rem">{{ s.display_name }}</h1>
+  <p class="soft small" style="margin-bottom:1.75rem">
+    Usuário {{ s.user.username }}{% if s.user.email %}, {{ s.user.email }}{% endif %}.
+    {% if s.telegram_user_id %}Telegram ligado.{% else %}Telegram não ligado.{% endif %}
+    {% if s.level_source %}Nível {{ s.get_level_source_display|lower }}.{% endif %}
+  </p>
+  {% include "progress/_level_card.html" %}
+  {% include "progress/_stats.html" %}
+</div>
+
+<div class="columns" style="margin-top:2.5rem">
+  <section aria-labelledby="lvl-title">
+    <h2 id="lvl-title" class="section-title">Mudar o nível</h2>
+    <form method="post" action="{% url 'teacher_change_level' s.pk %}">
+      {% csrf_token %}
+      <div class="field">{{ level_form.to_level.label_tag }}{{ level_form.to_level }}</div>
+      <div class="field">{{ level_form.note.label_tag }}{{ level_form.note }}</div>
+      <button class="btn primary" type="submit">Salvar nível</button>
+    </form>
+    {% if level_changes %}
+    <h3 style="margin:2rem 0 .5rem">Mudanças de nível</h3>
+    <ul class="entries">
+      {% for c in level_changes %}
+      <li class="entry">
+        <span class="margin-note"><strong>{{ c.created_at|date:"d/m/y" }}</strong></span>
+        <div class="entry-body"><p>{{ c.from_level|default:"Sem nível" }} para <b>{{ c.to_level }}</b>, por {{ c.get_reason_display|lower }}{% if c.changed_by %} ({{ c.changed_by }}){% endif %}</p>{% if c.note %}<p class="small soft">{{ c.note }}</p>{% endif %}</div>
+        <span></span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  <section aria-labelledby="prof-title">
+    <h2 id="prof-title" class="section-title">Perfil pedagógico</h2>
+    <form method="post" action="{% url 'teacher_edit_student' s.pk %}">
+      {% csrf_token %}
+      <div class="field">{{ edit_form.goals_text.label_tag }}{{ edit_form.goals_text }}</div>
+      <div class="field">{{ edit_form.interests_text.label_tag }}{{ edit_form.interests_text }}</div>
+      <button class="btn" type="submit">Salvar objetivos e interesses</button>
+    </form>
+    <h3 style="margin:2rem 0 .4rem">Erros frequentes</h3>
+    {% if s.frequent_errors %}<ul>{% for e in s.frequent_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% else %}<p class="soft">Nenhum anotado ainda.</p>{% endif %}
+    <h3 style="margin:1.5rem 0 .4rem">Temas estudados</h3>
+    {% if s.studied_topics %}<p>{{ s.studied_topics|join:", " }}</p>{% else %}<p class="soft">Nenhum anotado ainda.</p>{% endif %}
+  </section>
+</div>
+
+<div class="columns" style="margin-top:3rem">
+  {% include "progress/_next_steps.html" %}
+  {% include "progress/_recent.html" %}
+</div>
+
+<section style="margin-top:3rem" aria-labelledby="track-title">
+  <h2 id="track-title" class="section-title">Trilha</h2>
+  {% include "progress/_track.html" %}
+</section>
+
+<section style="margin-top:3rem" aria-labelledby="hist-title">
+  <h2 id="hist-title" class="section-title">Histórico</h2>
+  {% include "progress/_history_table.html" %}
+</section>
+{% endblock %}

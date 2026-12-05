@@ -30,6 +30,10 @@ export class Config {
   readonly dbPath: string;
   readonly memoryWindowSize: number;
 
+  /** URL da API do portal Django (ex.: http://localhost:8000/api/v1). Vazio = só SQLite local. */
+  readonly portalApiUrl: string;
+  readonly portalApiToken: string;
+
   readonly skillsDir: string;
   readonly tmpDir: string;
 
@@ -76,6 +80,9 @@ export class Config {
     this.dbPath = path.resolve(env.DB_PATH || './data/tiaevelyn.db');
     this.memoryWindowSize = Config.parsePositiveInt(env.MEMORY_WINDOW_SIZE, 20);
 
+    this.portalApiUrl = env.PORTAL_API_URL?.trim() ?? '';
+    this.portalApiToken = env.BOT_API_TOKEN?.trim() ?? '';
+
     this.skillsDir = path.resolve(env.SKILLS_DIR || './.agents/skills');
     this.tmpDir = path.resolve(env.TMP_DIR || './tmp');
 
@@ -104,6 +111,9 @@ export class Config {
     }
     if (!this.providers[this.llmProvider].apiKey) {
       problems.push(`API key do provedor principal "${this.llmProvider}" não definida.`);
+    }
+    if (this.portalApiUrl && !this.portalApiToken) {
+      problems.push('PORTAL_API_URL definido sem BOT_API_TOKEN (o mesmo token do .env do portal).');
     }
     if (problems.length) throw new Error(`Configuração inválida:\n - ${problems.join('\n - ')}`);
   }

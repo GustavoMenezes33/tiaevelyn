@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<div class="door">
+  <span class="wordmark">Tia Evelyn</span>
+  <p class="soft">Seu caderno de inglês: o nível, as metas e tudo o que você já praticou.</p>
+  {% if form.non_field_errors %}<ul class="errorlist"><li>Usuário ou senha não conferem. Confira e tente de novo.</li></ul>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="field"><label for="id_username">Usuário</label>{{ form.username }}</div>
+    <div class="field"><label for="id_password">Senha</label>{{ form.password }}</div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn primary" type="submit">Entrar</button>
+  </form>
+  <p class="soft small" style="margin-top:1.5rem">Ainda não tem conta? Quem cria é o seu professor.</p>
+</div>
+{% endblock %}

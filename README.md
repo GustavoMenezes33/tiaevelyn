@@ -22,7 +22,41 @@ Comandos no Telegram:
 - `/start` ou `/ajuda` mostra a ajuda;
 - `/nivelamento` aplica um teste de nível (8 questões, respondidas numa mensagem só);
 - `/nivel` mostra o perfil do aluno, e `/nivel B1` define o nível na mão;
-- `/nova` inicia uma conversa nova (o perfil do aluno continua salvo).
+- `/nova` inicia uma conversa nova (o perfil do aluno continua salvo);
+- `/vincular 123456` liga o Telegram à conta do aluno no portal web.
+
+## Portal web (Django + PostgreSQL)
+
+O portal em [`web/`](web/) tem login de aluno e professor e guarda no PostgreSQL o perfil, o vocabulário e as atividades de cada aluno. O aluno vê:
+- o nível no QECR e a barra de progresso até o próximo;
+- as metas "consigo…" que faltam e o histórico de atividades;
+- a revisão de vocabulário (SM-2) e os quizzes.
+
+O professor acompanha todos os alunos e pode ajustar o nível.
+A metodologia está em [`specs/metodologia.md`](specs/metodologia.md), e a arquitetura em [`specs/portal-web.md`](specs/portal-web.md).
+
+```bash
+docker compose up -d                       # PostgreSQL 17 na porta 5432
+cd web
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # no Linux/macOS: .venv/bin/pip
+cp .env.example .env                       # DATABASE_URL, DJANGO_SECRET_KEY e BOT_API_TOKEN
+.venv/Scripts/python manage.py migrate
+.venv/Scripts/python manage.py seed_curriculum      # 54 metas A1–C2, tarefas e quizzes
+.venv/Scripts/python manage.py createsuperuser      # conta de professor/admin
+.venv/Scripts/python manage.py import_sqlite        # opcional: traz perfis e vocabulário do bot
+.venv/Scripts/python manage.py runserver
+.venv/Scripts/python manage.py test                 # testes
+```
+
+No `.env` do bot, defina `PORTAL_API_URL=http://127.0.0.1:8000/api/v1` e o mesmo `BOT_API_TOKEN`.
+Se `DATABASE_URL` estiver vazio, o Django usa um SQLite local, o que serve só para testar rápido.
+
+Fluxo:
+1. O professor cria o aluno em **Alunos → Novo aluno**.
+2. O aluno entra no portal, gera o código em **Telegram** e envia `/vincular <código>` para o bot.
+3. A partir daí, cada atividade corrigida pela Tia Evelyn aparece no painel.
+
+Se o aluno já usava o bot antes de ter conta, o histórico dele vai junto.
 
 ## Perfil do aluno
 

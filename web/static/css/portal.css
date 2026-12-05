@@ -1,0 +1,300 @@
+/* Tia Evelyn · o caderno do aluno, corrigido pela professora.
+   Impresso (Atkinson Hyperlegible) = do aluno. Manuscrito em vermelho (Kalam) = marcas da Tia Evelyn. */
+
+:root {
+  --paper: #f7f8fb;
+  --paper-2: #eef2f8;
+  --ink: #1d2747;
+  --ink-soft: #56617f;
+  --blue: #2f4bb3;
+  --blue-ink: #ffffff;
+  --rule: #d5ddec;
+  --pen: #d42a3c;
+  --marker: #ffe766;
+  --marker-ink: #1d2747;
+  --graphite: #6b7280;
+
+  --margin: 6.5rem;
+  --measure: 46rem;
+  --font: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --hand: "Kalam", "Segoe Print", cursive;
+
+  /* escala tipográfica (1.25) */
+  --t-sm: 0.875rem;
+  --t-base: 1.0625rem;
+  --t-md: 1.25rem;
+  --t-lg: 1.5625rem;
+  --t-xl: 2.25rem;
+  --t-xxl: 3.25rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121829;
+    --paper-2: #1a2238;
+    --ink: #e6eaf4;
+    --ink-soft: #a3aec8;
+    --blue: #93a8ff;
+    --blue-ink: #111a33;
+    --rule: #2a3553;
+    --pen: #ff7584;
+    --marker: rgba(255, 231, 102, 0.28);
+    --marker-ink: #fff6c4;
+    --graphite: #8e97ab;
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--t-base)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+h1 { font-size: var(--t-xl); }
+h2 { font-size: var(--t-md); }
+h3 { font-size: var(--t-base); }
+p { margin: 0 0 0.75rem; }
+a { color: var(--blue); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
+.soft { color: var(--ink-soft); }
+.small { font-size: var(--t-sm); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- cabeçalho */
+
+.masthead { border-bottom: 1px solid var(--rule); }
+.masthead-inner {
+  max-width: 72rem; margin: 0 auto; padding: 0.75rem 16px;
+  display: flex; align-items: baseline; gap: 1.5rem; flex-wrap: wrap;
+}
+.wordmark {
+  font-family: var(--hand); font-weight: 700; font-size: 1.75rem; line-height: 1;
+  color: var(--pen); text-decoration: none; margin-right: auto;
+}
+.nav { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: baseline; }
+.nav a, .nav button {
+  font: inherit; font-size: var(--t-sm); color: var(--ink-soft); text-decoration: none;
+  background: none; border: 0; padding: 0.25rem 0; cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.nav a:hover, .nav button:hover { color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--pen); }
+.nav form { margin: 0; }
+
+/* ---------------------------------------------------------------- a folha (margem + corpo) */
+
+main { max-width: 72rem; margin: 0 auto; padding: 2rem 16px 4rem; }
+
+.sheet {
+  display: grid;
+  grid-template-columns: var(--margin) minmax(0, 1fr);
+  background: linear-gradient(var(--pen), var(--pen)) no-repeat calc(var(--margin) - 1.25rem) 0 / 1px 100%;
+}
+.sheet > * { grid-column: 2; }
+.sheet > .margin-note { grid-column: 1; }
+.sheet + .sheet { margin-top: 3rem; }
+
+/* entrada pautada: a anotação na margem e o conteúdo na linha */
+.entries {
+  list-style: none; margin: 0; padding: 0; grid-column: 1 / -1;
+  background: linear-gradient(var(--pen), var(--pen)) no-repeat calc(var(--margin) - 1.25rem) 0 / 1px 100%;
+}
+.entry {
+  display: grid; grid-template-columns: var(--margin) minmax(0, 1fr) auto;
+  gap: 0 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--rule);
+}
+.entry:first-child { border-top: 1px solid var(--rule); }
+.entry > .margin-note { padding-right: 1.75rem; }
+.entry-body { min-width: 0; max-width: var(--measure); overflow-wrap: anywhere; }
+.entry-body p { margin: 0; }
+.entry-mark { text-align: right; align-self: start; }
+
+.margin-note {
+  font-size: var(--t-sm); color: var(--ink-soft); line-height: 1.35;
+  padding-top: 0.2rem; text-align: right; padding-right: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.margin-note strong { color: var(--ink); font-weight: 700; display: block; }
+
+.section-title { margin: 0 0 0.75rem; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.75rem; }
+.lede { font-size: var(--t-md); color: var(--ink-soft); max-width: var(--measure); }
+
+/* ---------------------------------------------------------------- marcas da professora */
+
+.hand { font-family: var(--hand); color: var(--pen); line-height: 1.1; }
+.grade { font-family: var(--hand); font-weight: 700; font-size: 1.6rem; line-height: 1; color: var(--pen); }
+.grade.below { color: var(--graphite); text-decoration: line-through; text-decoration-thickness: 1px; }
+.mark { font-family: var(--hand); font-size: 1.15rem; line-height: 1.1; white-space: nowrap; }
+.mark.cumprido { color: var(--pen); }
+.mark.em_andamento { color: var(--blue); }
+.mark.pendente { color: var(--graphite); }
+.highlight { background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 88%, transparent 88%); color: var(--marker-ink); padding: 0 0.2em; }
+
+/* ---------------------------------------------------------------- escada de níveis (hero) */
+
+.hero { padding-bottom: 1.5rem; }
+.hero h1 { margin-bottom: 1.5rem; }
+.stairs {
+  list-style: none; margin: 0 0 1.25rem; padding: 0;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 0;
+  max-width: 40rem;
+}
+.step {
+  position: relative; display: flex; align-items: flex-start; justify-content: center;
+  border-top: 2px solid var(--ink); border-left: 2px solid var(--ink);
+  padding-top: 0.6rem; font-weight: 700; font-size: var(--t-md); color: var(--ink-soft);
+}
+.step:last-child { border-right: 2px solid var(--ink); }
+.step:nth-child(1) { height: 3rem; }
+.step:nth-child(2) { height: 4.25rem; }
+.step:nth-child(3) { height: 5.5rem; }
+.step:nth-child(4) { height: 6.75rem; }
+.step:nth-child(5) { height: 8rem; }
+.step:nth-child(6) { height: 9.25rem; }
+.step.past { background: var(--paper-2); color: var(--ink); }
+.step.now { color: var(--ink); font-size: var(--t-lg); padding-top: 0.35rem; }
+.step.future { border-top-style: dashed; border-left-style: dashed; }
+.step.future:last-child { border-right-style: dashed; }
+.step-ring {
+  position: absolute; top: -0.55rem; left: 50%; width: 4.4rem; height: 3.3rem;
+  transform: translateX(-50%) rotate(-4deg); overflow: visible; pointer-events: none;
+}
+.step-ring path {
+  fill: none; stroke: var(--pen); stroke-width: 2.4; stroke-linecap: round;
+  stroke-dasharray: 260; stroke-dashoffset: 0;
+  animation: draw-ring 0.9s 0.25s cubic-bezier(.6, .05, .35, 1) both;
+}
+@keyframes draw-ring { from { stroke-dashoffset: 260; } }
+@media (prefers-reduced-motion: reduce) { .step-ring path { animation: none; } }
+
+.hero-note { font-family: var(--hand); color: var(--pen); font-size: 1.45rem; line-height: 1.3; max-width: var(--measure); margin: 0 0 0.5rem; }
+.hero-detail { color: var(--ink-soft); max-width: var(--measure); }
+.meter { height: 6px; background: var(--rule); max-width: 40rem; margin: 0.25rem 0 0.9rem; }
+.meter > i { display: block; height: 100%; background: var(--pen); }
+
+.summary { font-size: var(--t-md); max-width: var(--measure); }
+
+/* ---------------------------------------------------------------- colunas da página */
+
+.columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3rem; }
+.columns > section { min-width: 0; }
+
+/* ---------------------------------------------------------------- abas de nível */
+
+.levels { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.levels a {
+  font-weight: 700; font-size: var(--t-md); color: var(--ink-soft); text-decoration: none;
+  padding: 0.1rem 0.35rem; border-bottom: 2px solid transparent;
+}
+.levels a:hover { color: var(--ink); }
+.levels a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--pen); }
+.levels .yours { font-family: var(--hand); color: var(--pen); font-weight: 400; font-size: var(--t-sm); margin-left: 0.2rem; }
+
+.area-title { font-size: var(--t-md); margin: 2rem 0 0.5rem; }
+.area-title:first-child { margin-top: 0; }
+.task-hint { margin-top: 0.35rem; font-size: var(--t-sm); color: var(--ink-soft); }
+.task-hint q { quotes: "“" "”"; }
+
+/* ---------------------------------------------------------------- tabelas (histórico, alunos) */
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.7rem 0.75rem 0.7rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: var(--t-sm); font-weight: 700; color: var(--ink-soft); border-bottom: 2px solid var(--ink); }
+td.num, th.num { text-align: right; }
+.progress-cell { min-width: 9rem; }
+.progress-cell .meter { margin: 0.45rem 0 0.25rem; }
+
+/* ---------------------------------------------------------------- formulários e botões */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  font: inherit; font-weight: 700; font-size: var(--t-sm);
+  padding: 0.6rem 1.1rem; border-radius: 6px; cursor: pointer; text-decoration: none;
+  border: 2px solid var(--blue); background: transparent; color: var(--blue);
+}
+.btn:hover { background: var(--paper-2); }
+.btn.primary { background: var(--blue); color: var(--blue-ink); }
+.btn.primary:hover { filter: brightness(1.1); background: var(--blue); }
+.btn.quiet { border-color: var(--rule); color: var(--ink); }
+.actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
+
+label { display: block; font-weight: 700; font-size: var(--t-sm); margin-bottom: 0.3rem; }
+input[type=text], input[type=password], input[type=email], input[type=search], select, textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--paper);
+  padding: 0.55rem 0.7rem; border: 1px solid var(--ink-soft); border-radius: 6px;
+}
+input:focus, select:focus, textarea:focus { outline: 3px solid var(--blue); outline-offset: 0; border-color: var(--blue); }
+.field { margin-bottom: 1rem; max-width: 28rem; }
+.inline-form { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; margin-bottom: 1rem; }
+.inline-form select, .inline-form input { width: auto; }
+.errorlist { color: var(--pen); margin: 0.3rem 0 0; padding: 0; list-style: none; font-size: var(--t-sm); }
+
+.notice { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.notice li { padding: 0.65rem 0 0.65rem 1rem; border-left: 3px solid var(--blue); margin-bottom: 0.5rem; max-width: var(--measure); }
+.notice .success { border-left-color: var(--pen); }
+.notice .warning, .notice .error { border-left-color: var(--graphite); }
+
+/* ---------------------------------------------------------------- login */
+
+.door { max-width: 26rem; margin: 10vh auto 0; }
+.door .wordmark { font-size: 3rem; display: inline-block; margin-bottom: 0.5rem; }
+.door p.soft { margin-bottom: 2rem; }
+.door .field { max-width: none; }
+.door .btn { width: 100%; }
+
+/* ---------------------------------------------------------------- ficha de revisão (index card) */
+
+.index-card {
+  max-width: 34rem; margin: 1.5rem 0; padding: 0 1.5rem 1.5rem;
+  background: linear-gradient(var(--pen), var(--pen)) no-repeat 0 3.1rem / 100% 2px, var(--paper);
+  border: 1px solid var(--rule); border-radius: 4px;
+}
+.index-card .card-top { height: 3.1rem; display: flex; align-items: center; justify-content: space-between; font-size: var(--t-sm); color: var(--ink-soft); }
+.index-card .term { font-size: var(--t-xxl); font-weight: 700; line-height: 1.1; margin: 1.25rem 0 1rem; overflow-wrap: anywhere; }
+.index-card details { margin: 0 0 1.25rem; }
+.index-card summary { cursor: pointer; color: var(--blue); font-weight: 700; }
+.index-card .meaning { font-family: var(--hand); color: var(--pen); font-size: 1.6rem; margin: 0.75rem 0 0.25rem; }
+.grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.done-card { text-align: left; }
+
+/* ---------------------------------------------------------------- quiz */
+
+.question { border: 0; padding: 0 0 1.25rem; margin: 0 0 1.25rem; border-bottom: 1px solid var(--rule); max-width: var(--measure); }
+.question legend { font-size: var(--t-md); margin-bottom: 0.6rem; padding: 0; }
+.option {
+  display: flex; gap: 0.6rem; align-items: center; font-weight: 400; font-size: var(--t-base);
+  padding: 0.5rem 0.75rem; border: 1px solid var(--rule); border-radius: 6px; margin: 0.4rem 0; cursor: pointer;
+}
+.option:has(input:checked) { border-color: var(--blue); background: var(--paper-2); }
+.option.right { border-color: var(--pen); }
+.option.right::after { content: "certa"; margin-left: auto; font-family: var(--hand); color: var(--pen); }
+.option.wrong { border-style: dashed; color: var(--ink-soft); text-decoration: line-through; }
+
+.code { font-family: var(--hand); font-weight: 700; font-size: 3.5rem; color: var(--pen); letter-spacing: 0.12em; line-height: 1; margin: 0.5rem 0; }
+kbd { font-family: inherit; font-weight: 700; background: var(--paper-2); padding: 0.1rem 0.4rem; border-radius: 4px; }
+
+/* ---------------------------------------------------------------- telas estreitas */
+
+@media (max-width: 760px) {
+  :root { --margin: 0rem; --t-xl: 1.9rem; --t-xxl: 2.5rem; }
+  .sheet { background-position: 0 0; padding-left: 0.9rem; }
+  .entry { grid-template-columns: minmax(0, 1fr) auto; }
+  .entry > .margin-note { grid-column: 1 / -1; text-align: left; padding: 0 0 0.15rem; }
+  .entry > .margin-note strong { display: inline; margin-right: 0.4rem; }
+  .sheet > .margin-note { display: none; }
+  .columns { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .step { font-size: var(--t-base); }
+  .step.now { font-size: var(--t-md); }
+  .step-ring { width: 3.4rem; height: 2.7rem; }
+  .grades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

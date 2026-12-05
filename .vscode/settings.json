@@ -1,0 +1,13 @@
+{
+  // Ambiente virtual do portal Django (web/.venv) para este projeto.
+  "python.defaultInterpreterPath": "${workspaceFolder}\\web\\.venv\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+  "python-envs.pythonProjects": [
+    {
+      "path": "web",
+      "envManager": "ms-python.python:venv",
+      "packageManager": "ms-python.python:pip"
+    }
+  ],
+  "python.analysis.extraPaths": ["${workspaceFolder}\\web"]
+}

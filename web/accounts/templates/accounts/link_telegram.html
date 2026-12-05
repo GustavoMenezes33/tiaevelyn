@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Telegram{% endblock %}
+{% block content %}
+<div class="sheet">
+  <h1 class="section-title">Ligar ao Telegram</h1>
+  {% if linked %}
+    <p class="lede">Seu Telegram já está ligado ao portal. O que você faz com a Tia Evelyn aparece no seu painel.</p>
+    <p class="soft">Trocou de conta no Telegram? Gere um código novo e use-o na conta nova.</p>
+  {% else %}
+    <p class="lede">Ligue a conversa com a Tia Evelyn a este portal. Assim, cada atividade corrigida no Telegram entra no seu progresso.</p>
+  {% endif %}
+
+  {% if code %}
+    <p style="margin-top:1.5rem">Mande esta mensagem para a Tia Evelyn no Telegram:</p>
+    <p class="code" aria-label="Código {{ code.code }}">/vincular {{ code.code }}</p>
+    <p class="soft small">O código vale até {{ expires_at|time:"H:i" }}.</p>
+  {% endif %}
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <button class="btn primary" type="submit">{% if code %}Gerar outro código{% else %}Gerar código{% endif %}</button>
+    {% if bot_url %}<a class="btn" href="{{ bot_url }}" target="_blank" rel="noopener">Abrir o Telegram</a>{% endif %}
+  </form>
+</div>
+{% endblock %}

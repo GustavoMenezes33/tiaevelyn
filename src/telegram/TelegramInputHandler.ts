@@ -10,13 +10,13 @@ import { DocumentHandler, MAX_DOCUMENT_BYTES } from './input/DocumentHandler.js'
 import type { WhisperTranscriber } from './input/WhisperTranscriber.js';
 import { UserFacingError } from './UserFacingError.js';
 import { KeyedQueue } from '../utils/KeyedQueue.js';
-import { CEFR_LEVELS, type CefrLevel } from '../memory/StudentProfileRepository.js';
+import { CEFR_LEVELS, LEVEL_SOURCE_LABELS, type CefrLevel } from '../memory/StudentProfileRepository.js';
+import { StudentStoreError } from '../memory/StudentStore.js';
 import type { StudentContext } from '../memory/MemoryManager.js';
 import { Logger } from '../utils/Logger.js';
 
 /** Skill aplicada pelo comando /nivelamento. */
 const PLACEMENT_SKILL = 'placement-test';
-const LEVEL_SOURCES = { nivelamento: 'teste de nivelamento', observacao: 'percebido nas conversas', manual: 'definido por você' };
 
 const UNSUPPORTED_MESSAGE = '⚠️ No momento, só consigo processar texto, documentos (.md e .pdf) e áudio.';
 
@@ -129,7 +129,7 @@ export class TelegramInputHandler {
   async handleReset(ctx: Context): Promise<void> {
     const userId = String(ctx.from!.id);
     await this.pipeline.run(userId, async () => {
-      this.controller.resetConversation(userId);
+      await this.controller.resetConversation(userId);
       await ctx.reply('✨ Conversa nova iniciada! Sobre o que vamos praticar hoje?');
     });
   }
@@ -145,19 +145,49 @@ export class TelegramInputHandler {
     const arg = (typeof ctx.match === 'string' ? ctx.match : '').trim().toUpperCase();
     await this.pipeline.run(userId, async () => {
       if (!arg) {
-        await ctx.reply(TelegramInputHandler.describeProfile(this.controller.getStudentContext(userId)));
+        await ctx.reply(TelegramInputHandler.describeProfile(await this.controller.getStudentContext(userId)));
         return;
       }
       if (!CEFR_LEVELS.includes(arg as CefrLevel)) {
         await this.output.sendError(ctx, `⚠️ Nível inválido. Use um destes: ${CEFR_LEVELS.join(', ')} (ex.: /nivel B1).`);
         return;
       }
-      this.controller.setStudentLevel(userId, arg as CefrLevel);
+      await this.controller.setStudentLevel(userId, arg as CefrLevel);
       await ctx.reply(`✅ Anotado: seu nível agora é ${arg}. Vou adaptar as aulas e exercícios a ele.`);
     });
   }
 
-  private static describeProfile({ profile, vocabularyCount }: StudentContext): string {
+  /** /vincular 123456: liga este Telegram à conta do aluno no portal web. */
+  async handleLink(ctx: Context): Promise<void> {
+    const userId = String(ctx.from!.id);
+    const code = (typeof ctx.match === 'string' ? ctx.match : '').replace(/\s+/g, '');
+    await this.pipeline.run(userId, async () => {
+      if (!this.controller.hasPortal) {
+        await this.output.sendError(ctx, '⚠️ O portal web ainda não está configurado neste bot.');
+        return;
+      }
+      if (!/^\d{6}$/.test(code)) {
+        await this.output.sendError(ctx, '⚠️ Envie o código de 6 dígitos gerado no portal, ex.: /vincular 123456');
+        return;
+      }
+      try {
+        const { name, level } = await this.controller.linkAccount(userId, code);
+        await ctx.reply(
+          `🔗 Pronto, ${name}! Seu Telegram está ligado ao portal.` +
+            `${level ? ` Seu nível lá é ${level}.` : ''} Tudo o que fizermos aqui entra no seu painel.`,
+        );
+      } catch (err) {
+        if (err instanceof StudentStoreError) {
+          await this.output.sendError(ctx, `⚠️ ${err.message}`);
+          return;
+        }
+        this.logger.error('Falha ao vincular conta.', err);
+        await this.output.sendError(ctx, '⚠️ Não consegui falar com o portal agora. Tente de novo em instantes.');
+      }
+    });
+  }
+
+  private static describeProfile({ profile, vocabularyCount, progress }: StudentContext): string {
     if (!profile?.level) {
       return 'Ainda não sei o seu nível. 🤔\n\nFaça o /nivelamento (8 questões rápidas) ou defina direto, ex.: /nivel B1.';
     }
@@ -165,16 +195,36 @@ export class TelegramInputHandler {
     const lines = [
       '📊 Seu perfil',
       '',
-      `Nível: ${profile.level} (${LEVEL_SOURCES[profile.levelSource ?? 'observacao']})`,
+      `Nível: ${profile.level} (${LEVEL_SOURCE_LABELS[profile.levelSource ?? 'observacao']})`,
       `Objetivos: ${profile.goals.join('; ') || none}`,
       `Interesses: ${profile.interests.join('; ') || none}`,
       `Erros frequentes: ${profile.frequentErrors.join('; ') || none}`,
       `Temas estudados: ${profile.studiedTopics.join('; ') || none}`,
       `Vocabulário no caderno: ${vocabularyCount} termo(s)`,
+      ...TelegramInputHandler.describeProgress(progress),
       '',
       'Use /nivel B2 (por exemplo) para ajustar ou /nivelamento para refazer o teste.',
     ];
     return lines.join('\n');
+  }
+
+  private static describeProgress(progress: StudentContext['progress']): string[] {
+    if (!progress) return [];
+    const lines = [''];
+    if (progress.nextLevel) {
+      lines.push(`🎯 Rumo ao ${progress.nextLevel}: ${progress.requiredDone}/${progress.requiredTotal} metas (${progress.percent}%)`);
+      lines.push(
+        progress.testUnlocked
+          ? `✅ Avaliação liberada! Peça: "quero fazer a avaliação para o ${progress.nextLevel}".`
+          : `Faltam ${progress.needed} meta(s) para liberar a avaliação de nível.`,
+      );
+    } else {
+      lines.push(`🏆 Nível máximo: ${progress.requiredDone}/${progress.requiredTotal} metas do C2.`);
+    }
+    const next = progress.pending[0];
+    if (next) lines.push(`Próxima meta: ${next.code} · ${next.description}`);
+    lines.push(progress.linked ? `Portal: ${progress.portalUrl}` : 'Ainda sem conta no portal: peça uma ao professor e use /vincular.');
+    return lines;
   }
 
   async handleUnsupported(ctx: Context): Promise<void> {

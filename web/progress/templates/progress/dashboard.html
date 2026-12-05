@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Painel{% endblock %}
+{% block content %}
+<div class="sheet">
+  <h1 class="section-title" style="margin-bottom:1.75rem">Olá, {{ s.user.first_name|default:s.user.username }}.</h1>
+  {% include "progress/_level_card.html" %}
+  {% include "progress/_stats.html" %}
+  {% if not s.telegram_user_id %}
+    <p class="soft">Seu Telegram ainda não está ligado ao portal. <a href="{% url 'link_telegram' %}">Ligar ao Telegram</a></p>
+  {% endif %}
+</div>
+<div class="columns" style="margin-top:2.5rem">
+  {% include "progress/_next_steps.html" %}
+  {% include "progress/_recent.html" %}
+</div>
+{% endblock %}

@@ -8,6 +8,7 @@ import type { ToolExecutionContext } from '../tools/BaseTool.js';
 import type { ChatMessage } from '../llm/ILlmProvider.js';
 import { LlmProviderError } from '../llm/ILlmProvider.js';
 import { MaxIterationsError } from './AgentLoop.js';
+import { PortalError } from '../api/PortalClient.js';
 import type { FileTagExtractor } from './FileTagExtractor.js';
 import type { AgentInput, AgentOutput } from './types.js';
 import { Logger } from '../utils/Logger.js';
@@ -47,13 +48,13 @@ export class AgentController {
         context,
         audioReply: input.requiresAudioReply,
         studentName: input.userName,
-        student: this.memory.getStudentContext(input.userId),
+        student: await this.memory.getStudentContext(input.userId),
       });
 
       this.memory.saveToolTraces(conversationId, result.toolTraces);
       this.memory.save(conversationId, 'assistant', result.answer);
       // A skill terminou com perguntas/exercícios: na próxima mensagem o roteador sabe que pode ser a resposta.
-      if (skill?.expectsReply) this.memory.setPendingSkill(input.userId, skill.name);
+      if (skill?.expectsReply) await this.memory.setPendingSkill(input.userId, skill.name);
       const { text, files } = this.fileTags.extract(result.answer);
       return { ...base, text, files: [...context.files, ...files], isError: false };
     } catch (err) {
@@ -64,17 +65,26 @@ export class AgentController {
   }
 
   /** Inicia uma conversa nova para o usuário (comando /nova). */
-  resetConversation(userId: string): void {
-    this.memory.startNewConversation(userId);
+  async resetConversation(userId: string): Promise<void> {
+    await this.memory.startNewConversation(userId);
   }
 
-  getStudentContext(userId: string): StudentContext {
+  getStudentContext(userId: string): Promise<StudentContext> {
     return this.memory.getStudentContext(userId);
   }
 
   /** Nível definido pelo próprio aluno (comando /nivel B2). */
-  setStudentLevel(userId: string, level: CefrLevel): StudentProfile {
+  setStudentLevel(userId: string, level: CefrLevel): Promise<StudentProfile> {
     return this.memory.updateProfile(userId, { level, levelSource: 'manual' });
+  }
+
+  /** Liga o Telegram à conta do portal (comando /vincular 123456). */
+  linkAccount(userId: string, code: string): Promise<{ name: string; level: string | null }> {
+    return this.memory.linkAccount(userId, code);
+  }
+
+  get hasPortal(): boolean {
+    return this.memory.tracksProgress;
   }
 
   /**
@@ -86,7 +96,7 @@ export class AgentController {
     available: SkillMetadata[],
     history: ChatMessage[],
   ): Promise<SkillMetadata | null> {
-    const pendingName = this.memory.takePendingSkill(input.userId);
+    const pendingName = await this.memory.takePendingSkill(input.userId);
     if (input.forceSkill) {
       const forced = available.find((s) => s.name === input.forceSkill);
       if (forced) return forced;
@@ -104,6 +114,10 @@ export class AgentController {
     if (err instanceof MaxIterationsError) {
       this.logger.warn(err.message);
       return `Desculpe, desisti do processamento: não cheguei a uma resposta em ${err.limit} iterações.`;
+    }
+    if (err instanceof PortalError) {
+      this.logger.error(err.message);
+      return 'O portal da Tia Evelyn está fora do ar agora, então não consegui acessar seu perfil. Tente de novo em instantes.';
     }
     if (err instanceof LlmProviderError) {
       this.logger.error(err.message);

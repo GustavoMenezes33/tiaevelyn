@@ -1,0 +1,31 @@
+{% load portal %}
+<ul class="levels" aria-label="Escolha o nível">
+  {% for lv in levels %}
+    <li><a href="{{ request.path }}?nivel={{ lv }}" {% if lv == level %}aria-current="page"{% endif %}>{{ lv }}{% if lv == current_level %}<span class="yours">{% if teacher_view %}atual{% else %}você{% endif %}</span>{% endif %}</a></li>
+  {% endfor %}
+</ul>
+<p class="soft small" style="max-width:var(--measure)">Uma meta é cumprida com {% rule 'CAN_DO_MIN_EVIDENCES' %} atividades de nota {% rule 'PASSING_SCORE' %} ou mais. As opcionais não contam para liberar a avaliação, mas ajudam a praticar.</p>
+
+{% for g in groups %}
+  <h2 class="area-title">{{ g.area }}</h2>
+  <ul class="entries">
+    {% for r in g.rows %}
+    <li class="entry">
+      <span class="margin-note"><strong>{{ r.can_do.code }}</strong>{% if not r.can_do.required %}opcional{% endif %}</span>
+      <div class="entry-body">
+        <p>{{ r.can_do.description }}</p>
+        {% for t in r.can_do.tasks.all %}{% if t.channel == 'telegram' %}
+          <p class="task-hint">No Telegram, peça: <q>{{ t.prompt }}</q></p>
+        {% endif %}{% endfor %}
+        {% if r.has_quiz %}
+          <p class="task-hint">{% if teacher_view %}Tem quiz no portal.{% else %}<a href="{% url 'quiz' r.can_do.code %}">Fazer o quiz aqui</a>{% endif %}</p>
+        {% endif %}
+      </div>
+      <span class="entry-mark">
+        <span class="mark {{ r.status }}">{{ r.status|mark_label }}</span><br>
+        <span class="small soft">{{ r.evidences }} de {% rule 'CAN_DO_MIN_EVIDENCES' %}{% if r.best_score %}, melhor nota {{ r.best_score }}{% endif %}</span>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+{% endfor %}

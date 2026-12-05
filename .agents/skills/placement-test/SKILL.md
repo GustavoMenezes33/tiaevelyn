@@ -42,3 +42,12 @@ Não avalie nada nesta etapa e não chame ferramentas.
 ## Se a mensagem não for a resposta do teste
 
 Se você tinha mandado as questões, mas o aluno escreveu outra coisa (uma pergunta, outro assunto), diga em uma linha que o teste ficou para depois (ele pode recomeçar com /nivelamento) e responda normalmente ao que ele escreveu. Não estime nível nem chame a ferramenta.
+
+## Avaliação para subir de nível (portal)
+
+Quando o perfil disser que a avaliação para o próximo nível está **liberada** e o aluno pedir para fazê-la:
+- Etapa 1: mesmo formato do teste (resposta numa mensagem só, sem item 0), mas com 8 questões **todas do nível alvo** (ex.: B1), cobrindo gramática, vocabulário, leitura curta (um parágrafo com 2 perguntas) e produção livre de 4 a 6 frases.
+- Etapa 2: corrija como no teste, dê uma nota de 0 a 100 (as 7 objetivas valem 70 e a produção livre vale 30) e chame `registrar_atividade` com `skill: "placement-test"`, `avaliacao_nivel: true`, a `nota` e um `resumo`.
+- **Não** chame `atualizar_perfil_aluno` para mudar o nível: o portal promove o aluno se a nota passar. Diga o resultado com base na resposta da ferramenta.
+
+Se a avaliação **não** estiver liberada, explique quantas metas faltam e sugira a próxima meta da trilha, em vez de aplicar a avaliação.

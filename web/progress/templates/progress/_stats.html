@@ -1,0 +1,7 @@
+<p class="summary">
+  {% if teacher_view %}Até aqui: {% else %}Até aqui você fez {% endif %}{{ attempt_total }} atividade{{ attempt_total|pluralize }}, cumpriu {{ done_total }} meta{{ done_total|pluralize }} e guardou {{ vocab_count }} palavra{{ vocab_count|pluralize }} no caderno.
+  {% if due_count %}
+    <span class="highlight">{{ due_count }} palavra{{ due_count|pluralize }} para revisar hoje.</span>
+    {% if not teacher_view %}<a href="{% url 'review' %}">Revisar agora</a>{% endif %}
+  {% endif %}
+</p>

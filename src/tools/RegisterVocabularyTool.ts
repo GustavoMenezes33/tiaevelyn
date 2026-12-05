@@ -3,8 +3,8 @@ import type { VocabularyItem } from '../memory/VocabularyRepository.js';
 
 /** O que a ferramenta precisa da memória (o MemoryManager atende). */
 export interface VocabularyStore {
-  addVocabulary(userId: string, items: VocabularyItem[], source: string): number;
-  countVocabulary(userId: string): number;
+  addVocabulary(userId: string, items: VocabularyItem[], source: string): Promise<number>;
+  countVocabulary(userId: string): Promise<number>;
 }
 
 const MAX_ITEMS = 15;
@@ -54,8 +54,8 @@ export class RegisterVocabularyTool extends BaseTool {
     if (!items.length) throw new Error('Cada item precisa de "termo" e "significado".');
 
     const source = SOURCES.includes(args.fonte as (typeof SOURCES)[number]) ? (args.fonte as string) : 'conversa';
-    const added = this.store.addVocabulary(context.userId, items, source);
-    const total = this.store.countVocabulary(context.userId);
+    const added = await this.store.addVocabulary(context.userId, items, source);
+    const total = await this.store.countVocabulary(context.userId);
     return {
       output: `${added} termo(s) novo(s) registrado(s), ${items.length - added} já existia(m). Caderno: ${total} termo(s) no total.`,
     };

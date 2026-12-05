@@ -32,3 +32,13 @@ Item por item: ✅ ou ❌, a forma certa e uma dica de memorização curta para 
 ## Se a mensagem não for resposta ao exercício
 
 Responda normalmente ao que ele pediu.
+
+## Registro no portal
+
+Se a ferramenta `registrar_atividade` estiver disponível, chame-a sempre que **corrigir** uma atividade desta skill, antes de escrever a resposta:
+- `skill`: o nome desta skill;
+- `nota`: de 0 a 100 (% de acertos nos exercícios; em textos e conversas, sua avaliação do desempenho para o nível do aluno);
+- `can_do`: o código da meta da trilha que a atividade praticou, se alguma corresponder (veja a lista no perfil);
+- `resumo`: 1 ou 2 frases de feedback em português.
+
+Não chame ao apenas propor uma tarefa, só quando houver resposta do aluno para corrigir.

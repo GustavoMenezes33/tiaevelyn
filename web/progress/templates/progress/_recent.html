@@ -1,0 +1,20 @@
+{% load portal %}
+<section aria-labelledby="recent-title">
+  <div class="section-head"><h2 id="recent-title">Últimas atividades</h2>{% if not teacher_view %}<a class="small" href="{% url 'history' %}">Ver o histórico</a>{% endif %}</div>
+  {% if recent %}
+  <ul class="entries">
+    {% for a in recent %}
+    <li class="entry">
+      <span class="margin-note"><strong>{{ a.created_at|date:"d/m" }}</strong>{{ a.created_at|date:"H:i" }}</span>
+      <div class="entry-body">
+        <p>{{ a.skill|skill_label }}{% if a.is_level_test %}, avaliação de nível{% endif %}</p>
+        <p class="small soft">{% if a.can_do %}Meta {{ a.can_do.code }}, {% endif %}no {{ a.channel|channel_label }}</p>
+      </div>
+      <span class="entry-mark grade {{ a.score|grade_class }}" title="Nota {{ a.score }}{% if a.score|grade_class %}, abaixo do mínimo{% endif %}">{{ a.score }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="soft">Nenhuma atividade ainda. Mande uma mensagem para a Tia Evelyn no Telegram para começar.</p>
+  {% endif %}
+</section>

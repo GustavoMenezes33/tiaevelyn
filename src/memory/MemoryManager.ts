@@ -3,8 +3,9 @@ import { MessageRepository, type StoredRole } from './MessageRepository.js';
 import type { Database } from './Database.js';
 import type { ChatMessage } from '../llm/ILlmProvider.js';
 import type { ToolTrace } from '../core/AgentLoop.js';
-import { StudentProfileRepository, type ProfilePatch, type StudentProfile } from './StudentProfileRepository.js';
-import { VocabularyRepository, type VocabularyItem } from './VocabularyRepository.js';
+import type { ProfilePatch, StudentProfile } from './StudentProfileRepository.js';
+import type { VocabularyItem } from './VocabularyRepository.js';
+import type { ActivityRecord, ActivityResult, StudentProgress, StudentStore } from './StudentStore.js';
 import { Logger } from '../utils/Logger.js';
 
 /** Limite de caracteres por mensagem persistida (EC-03). */
@@ -21,6 +22,8 @@ export interface StudentContext {
   profile: StudentProfile | null;
   vocabularyCount: number;
   recentTerms: string[];
+  /** Trilha do nível no portal (null sem portal ou se ele estiver fora do ar). */
+  progress: StudentProgress | null;
 }
 
 interface StoredToolCall {
@@ -32,23 +35,26 @@ interface StoredToolCall {
 /**
  * Facade da memória: esconde os repositórios e entrega ao AgentLoop
  * apenas a janela recente (`MEMORY_WINDOW_SIZE`) da conversa.
+ * A conversa fica no SQLite local; perfil, vocabulário e progresso ficam no `StudentStore`
+ * (SQLite ou portal Django), por isso esses métodos são assíncronos.
  */
 export class MemoryManager {
   private readonly logger = new Logger('MemoryManager');
   private readonly conversations: ConversationRepository;
   private readonly messages: MessageRepository;
-  private readonly profiles: StudentProfileRepository;
-  private readonly vocabulary: VocabularyRepository;
 
   constructor(
     database: Database,
+    private readonly store: StudentStore,
     private readonly windowSize: number,
     private readonly providerName: string,
   ) {
     this.conversations = new ConversationRepository(database.connection);
     this.messages = new MessageRepository(database.connection);
-    this.profiles = new StudentProfileRepository(database.connection);
-    this.vocabulary = new VocabularyRepository(database.connection);
+  }
+
+  get tracksProgress(): boolean {
+    return this.store.tracksProgress;
   }
 
   /** Retorna o ID da conversa ativa do usuário, criando uma se necessário. */
@@ -58,9 +64,9 @@ export class MemoryManager {
   }
 
   /** Encerra a conversa atual; a próxima mensagem usa uma nova (o histórico antigo continua salvo). */
-  startNewConversation(userId: string): string {
+  async startNewConversation(userId: string): Promise<string> {
     this.conversations.deactivateAllForUser(userId);
-    this.profiles.setPendingSkill(userId, null);
+    await this.store.setPendingSkill(userId, null);
     return this.conversations.create(userId, this.providerName).id;
   }
 
@@ -73,42 +79,59 @@ export class MemoryManager {
     }
   }
 
-  getProfile(userId: string): StudentProfile | null {
-    return this.profiles.find(userId);
+  getProfile(userId: string): Promise<StudentProfile | null> {
+    return this.store.getProfile(userId);
   }
 
-  updateProfile(userId: string, patch: ProfilePatch): StudentProfile {
-    this.profiles.update(userId, patch);
-    return this.profiles.find(userId)!;
+  updateProfile(userId: string, patch: ProfilePatch): Promise<StudentProfile> {
+    return this.store.updateProfile(userId, patch);
   }
 
-  getStudentContext(userId: string): StudentContext {
-    return {
-      profile: this.profiles.find(userId),
-      vocabularyCount: this.vocabulary.count(userId),
-      recentTerms: this.vocabulary.recentTerms(userId, RECENT_TERMS_IN_PROMPT),
-    };
+  async getStudentContext(userId: string): Promise<StudentContext> {
+    const [profile, vocabularyCount, recentTerms, progress] = await Promise.all([
+      this.store.getProfile(userId),
+      this.store.countVocabulary(userId),
+      this.store.recentTerms(userId, RECENT_TERMS_IN_PROMPT),
+      this.store.getProgress(userId).catch((err) => {
+        this.logger.warn(`Progresso indisponível: ${String(err)}`);
+        return null;
+      }),
+    ]);
+    return { profile, vocabularyCount, recentTerms, progress };
   }
 
   /** Registra termos no vocabulário do aluno; retorna quantos eram novos. */
-  addVocabulary(userId: string, items: VocabularyItem[], source: string): number {
-    return this.vocabulary.add(userId, items, source);
+  addVocabulary(userId: string, items: VocabularyItem[], source: string): Promise<number> {
+    return this.store.addVocabulary(userId, items, source);
   }
 
-  countVocabulary(userId: string): number {
-    return this.vocabulary.count(userId);
+  countVocabulary(userId: string): Promise<number> {
+    return this.store.countVocabulary(userId);
+  }
+
+  getProgress(userId: string): Promise<StudentProgress | null> {
+    return this.store.getProgress(userId);
+  }
+
+  /** Registra uma atividade corrigida (só com portal; sem portal retorna null). */
+  recordActivity(userId: string, activity: ActivityRecord): Promise<ActivityResult | null> {
+    return this.store.recordActivity(userId, activity);
+  }
+
+  linkAccount(userId: string, code: string): Promise<{ name: string; level: string | null }> {
+    return this.store.link(userId, code);
   }
 
   /** Marca que a última resposta fez perguntas por esta skill (dica para o roteador na próxima mensagem). */
-  setPendingSkill(userId: string, skillName: string): void {
-    this.profiles.setPendingSkill(userId, skillName);
+  async setPendingSkill(userId: string, skillName: string): Promise<void> {
+    await this.store.setPendingSkill(userId, skillName);
   }
 
   /** Retorna e limpa a skill pendente (vale para a próxima mensagem, e só se não tiver expirado). */
-  takePendingSkill(userId: string): string | null {
-    const profile = this.profiles.find(userId);
+  async takePendingSkill(userId: string): Promise<string | null> {
+    const profile = await this.store.getProfile(userId);
     if (!profile?.pendingSkill) return null;
-    this.profiles.setPendingSkill(userId, null);
+    await this.store.setPendingSkill(userId, null);
     const age = Date.now() - Date.parse(profile.pendingSince ?? '');
     return age >= 0 && age <= PENDING_SKILL_TTL_MS ? profile.pendingSkill : null;
   }

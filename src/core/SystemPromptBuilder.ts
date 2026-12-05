@@ -1,11 +1,10 @@
 import type { SkillMetadata } from '../skills/SkillLoader.js';
 import type { StudentContext } from '../memory/MemoryManager.js';
-import type { CefrLevel } from '../memory/StudentProfileRepository.js';
+import { LEVEL_SOURCE_LABELS, type CefrLevel } from '../memory/StudentProfileRepository.js';
+import type { StudentProgress } from '../memory/StudentStore.js';
 
 /** Níveis em que o áudio ainda leva uma frase de apoio em português. */
 const BEGINNER_LEVELS: readonly CefrLevel[] = ['A1', 'A2'];
-
-const LEVEL_SOURCES = { nivelamento: 'teste de nivelamento', observacao: 'percebido nas conversas', manual: 'definido pelo aluno' };
 
 const PERSONA = `Você é a Tia Evelyn, uma professora de inglês experiente, paciente e bem-humorada.
 Você conversa com seu aluno pelo Telegram, em português do Brasil, e usa inglês sempre que for útil para o aprendizado
@@ -46,6 +45,7 @@ export class SystemPromptBuilder {
     }
 
     sections.push(SystemPromptBuilder.profileSection(parts.student));
+    if (parts.student?.progress) sections.push(SystemPromptBuilder.trackSection(parts.student.progress));
 
     if (parts.availableSkills.length) {
       const list = parts.availableSkills.map((s) => `- ${s.name}: ${s.description}`).join('\n');
@@ -96,7 +96,7 @@ export class SystemPromptBuilder {
     const profile = student?.profile ?? null;
     const lines = ['Perfil do aluno (memória persistente; atualize com a ferramenta "atualizar_perfil_aluno"):'];
     if (profile?.level) {
-      lines.push(`- Nível: ${profile.level} (${LEVEL_SOURCES[profile.levelSource ?? 'observacao']}). Adapte vocabulário, exemplos e exercícios a ele.`);
+      lines.push(`- Nível: ${profile.level} (${LEVEL_SOURCE_LABELS[profile.levelSource ?? 'observacao']}). Adapte vocabulário, exemplos e exercícios a ele.`);
     } else {
       lines.push('- Nível: ainda desconhecido. Quando fizer sentido, sugira o comando /nivelamento (teste rápido de nível).');
     }
@@ -114,6 +114,43 @@ export class SystemPromptBuilder {
       '- Se as conversas mostrarem com clareza um nível diferente, ou um erro recorrente que não está na lista, ' +
         'atualize o perfil (fonte "observacao"). Não atualize por um único deslize.',
     );
+    return lines.join('\n');
+  }
+
+  /**
+   * Trilha do nível (metodologia QECR + TBLT): metas pendentes e regra de avaliação.
+   * Orienta a Tia Evelyn a sugerir a próxima tarefa e a registrar as atividades corrigidas.
+   */
+  private static trackSection(p: StudentProgress): string {
+    const lines = [
+      `Trilha do aluno no portal (nível ${p.level}${p.nextLevel ? `, rumo ao ${p.nextLevel}` : ', nível máximo'}): ` +
+        `${p.requiredDone}/${p.requiredTotal} metas obrigatórias cumpridas (${p.percent}%).`,
+      `Cada meta conta como cumprida com ${p.minEvidences} atividades com nota ≥ ${p.passingScore}.`,
+    ];
+    if (p.pending.length) {
+      lines.push('Próximas metas (código · descrição · tarefa sugerida):');
+      for (const c of p.pending.slice(0, 3)) {
+        const task = c.tasks.find((t) => t.channel === 'telegram');
+        lines.push(`- ${c.code} · ${c.description}${task ? ` · ex.: "${task.prompt}"` : ''} (${c.evidences}/${p.minEvidences})`);
+      }
+    }
+    lines.push(`Códigos de meta válidos neste nível: ${p.canDoCodes.join(', ')}.`);
+    lines.push(
+      'Sempre que CORRIGIR uma atividade do aluno (exercícios, texto, leitura, role-play), chame "registrar_atividade" ' +
+        'com a skill, uma nota de 0 a 100 e o código da meta praticada. Quando o aluno pedir sugestão do que estudar, ' +
+        'proponha uma das próximas metas.',
+    );
+    if (p.testUnlocked) {
+      lines.push(
+        `A avaliação para o ${p.nextLevel} está LIBERADA. Se o aluno pedir, aplique um teste no nível ${p.nextLevel} ` +
+          '(como o de nivelamento, só nesse nível) e registre com avaliacao_nivel=true e a nota final.',
+      );
+    } else if (p.nextLevel) {
+      lines.push(`A avaliação para o ${p.nextLevel} ainda NÃO está liberada (faltam ${p.needed} metas). Não aplique avaliação de nível.`);
+    }
+    if (!p.linked) {
+      lines.push(`O aluno ainda não tem conta no portal (${p.portalUrl}). Se fizer sentido, conte que o professor pode criar uma e que ele liga a conta com /vincular.`);
+    }
     return lines.join('\n');
   }
 

@@ -1,0 +1,31 @@
+<div id="review-card">
+  {% if last %}<p class="hand" role="status">“{{ last.term }}” volta em {{ last.interval_days }} dia{{ last.interval_days|pluralize }}.</p>{% endif %}
+  {% if item %}
+    <div class="index-card">
+      <div class="card-top"><span>Revisão de hoje</span><span>faltam {{ due_count }}</span></div>
+      <p class="term" lang="en">{{ item.term }}</p>
+      <details>
+        <summary>Mostrar o significado</summary>
+        <p class="meaning">{{ item.meaning }}</p>
+        {% if item.example %}<p class="soft" lang="en"><i>{{ item.example }}</i></p>{% endif %}
+      </details>
+      <p class="small soft">Tente lembrar antes de abrir. Depois, marque como foi:</p>
+      <div class="grades">
+        {% for g, label in grades %}
+        <button class="btn{% if g == 'bom' %} primary{% elif g == 'errei' %} quiet{% endif %}" hx-post="{% url 'review_grade' item.id %}" hx-vals='{"grade": "{{ g }}"}' hx-target="#review-card" hx-swap="outerHTML">{{ label }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <div class="index-card done-card">
+      <div class="card-top"><span>Revisão de hoje</span></div>
+      {% if vocab_count %}
+        <p class="term">Tudo revisado.</p>
+        <p>As próximas palavras voltam nos próximos dias. Aprenda palavras novas com a Tia Evelyn enquanto isso.</p>
+      {% else %}
+        <p class="term">Caderno vazio.</p>
+        <p>Peça à Tia Evelyn no Telegram: “me ensina palavras sobre viagem”. As palavras que ela ensinar aparecem aqui para revisar.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>

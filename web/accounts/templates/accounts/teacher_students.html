@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Alunos{% endblock %}
+{% block content %}
+<div class="sheet">
+  <div class="section-head"><h1>Alunos</h1><a class="btn primary" href="{% url 'teacher_new_student' %}">Cadastrar aluno</a></div>
+  <form method="get" class="inline-form" role="search" style="margin-top:1rem">
+    <div><label for="q">Buscar aluno</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="Nome ou usuário"></div>
+    <button class="btn quiet" type="submit">Buscar</button>
+  </form>
+</div>
+<div class="table-wrap" style="margin-top:1rem">
+<table>
+  <thead><tr><th>Aluno</th><th>Nível</th><th>Metas do nível</th><th class="num">Atividades</th><th>Última atividade</th><th>Telegram</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><a href="{% url 'teacher_student_detail' r.s.pk %}"><b>{{ r.s.display_name }}</b></a><br><span class="soft small">{{ r.s.user.username }}</span></td>
+      <td>{% if r.s.level %}<b>{{ r.s.level }}</b>{% else %}<span class="soft">sem nível</span>{% endif %}</td>
+      <td class="progress-cell">
+        <div class="meter" aria-hidden="true"><i style="width: {{ r.p.percent }}%"></i></div>
+        <span class="small">{{ r.p.required_done }} de {{ r.p.required_total }}</span>{% if r.p.test_unlocked %} <span class="hand">avaliação liberada</span>{% endif %}
+      </td>
+      <td class="num">{{ r.s.attempts_count }}</td>
+      <td class="small">
+        {% if r.s.last_activity %}{{ r.s.last_activity|date:"d/m/Y" }}{% else %}nenhuma{% endif %}
+        {% if r.inactive %}<br><span class="highlight">parado há {{ inactive_days }}+ dias</span>{% endif %}
+      </td>
+      <td class="small">{% if r.s.telegram_user_id %}{% if r.s.user.has_usable_password %}ligado{% else %}só no Telegram{% endif %}{% else %}<span class="soft">não ligado</span>{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="soft">Nenhum aluno encontrado. Cadastre o primeiro em “Cadastrar aluno”.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="soft small" style="margin-top:1rem;max-width:var(--measure)">“Só no Telegram” é quem já conversa com a Tia Evelyn mas ainda não tem conta no portal. Cadastre o aluno e peça para ele usar <kbd>/vincular</kbd>: o histórico vai junto.</p>
+{% endblock %}

@@ -42,3 +42,13 @@ Diga que, quando ele mandar o texto, você corrige.
 - Se o erro mais frequente deste texto também apareceu antes (no histórico) e ainda não está nos "erros frequentes" do perfil,
   chame `atualizar_perfil_aluno` com a lista `erros_frequentes` completa e atualizada antes de responder. Não chame por um erro isolado.
 - Se o texto for muito longo (mais de ~300 palavras), entregue a correção detalhada como arquivo usando a ferramenta `criar_arquivo` (ex.: `correcao-redacao.md`) e mande no chat apenas um resumo dos principais pontos.
+
+## Registro no portal
+
+Se a ferramenta `registrar_atividade` estiver disponível, chame-a sempre que **corrigir** uma atividade desta skill, antes de escrever a resposta:
+- `skill`: o nome desta skill;
+- `nota`: de 0 a 100 (% de acertos nos exercícios; em textos e conversas, sua avaliação do desempenho para o nível do aluno);
+- `can_do`: o código da meta da trilha que a atividade praticou, se alguma corresponder (veja a lista no perfil);
+- `resumo`: 1 ou 2 frases de feedback em português.
+
+Não chame ao apenas propor uma tarefa, só quando houver resposta do aluno para corrigir.

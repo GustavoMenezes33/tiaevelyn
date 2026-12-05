@@ -1,0 +1,30 @@
+{% load portal %}
+<section aria-labelledby="next-title">
+  <div class="section-head"><h2 id="next-title">Próximas metas</h2>{% if not teacher_view %}<a class="small" href="{% url 'track' %}">Ver a trilha inteira</a>{% endif %}</div>
+  {% with rows=progress.pending|slice:":4" %}
+  {% if rows %}
+  <ul class="entries">
+    {% for r in rows %}
+    <li class="entry">
+      <span class="margin-note"><strong>{{ r.can_do.code }}</strong>{{ r.can_do.area|area_label }}</span>
+      <div class="entry-body">
+        <p>{{ r.can_do.description }}</p>
+        {% for t in r.tasks %}
+          <p class="task-hint">
+            {% if t.channel == 'web' %}
+              {% if teacher_view %}Quiz no portal{% else %}<a href="{% url 'quiz' r.can_do.code %}">Fazer o quiz aqui</a>{% endif %}
+            {% else %}
+              No Telegram, peça: <q>{{ t.prompt }}</q>
+            {% endif %}
+          </p>
+        {% endfor %}
+      </div>
+      <span class="entry-mark mark {{ r.status }}">{{ r.evidences }} de {% rule 'CAN_DO_MIN_EVIDENCES' %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="soft">Todas as metas deste nível estão cumpridas.</p>
+  {% endif %}
+  {% endwith %}
+</section>

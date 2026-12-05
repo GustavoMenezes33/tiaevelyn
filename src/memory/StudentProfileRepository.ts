@@ -2,8 +2,20 @@ import type BetterSqlite3 from 'better-sqlite3';
 
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 export type CefrLevel = (typeof CEFR_LEVELS)[number];
-/** De onde veio o nível: teste, percepção da Tia Evelyn nas conversas ou definido pelo aluno. */
-export type LevelSource = 'nivelamento' | 'observacao' | 'manual';
+/**
+ * De onde veio o nível: teste, percepção da Tia Evelyn nas conversas ou definido pelo aluno.
+ * Com o portal, também pela avaliação de nível ou pelo professor.
+ */
+export type LevelSource = 'nivelamento' | 'observacao' | 'manual' | 'avaliacao' | 'professor';
+
+/** Descrição de cada origem do nível, para o prompt e o /nivel. */
+export const LEVEL_SOURCE_LABELS: Record<LevelSource, string> = {
+  nivelamento: 'teste de nivelamento',
+  observacao: 'percebido nas conversas',
+  manual: 'definido pelo aluno',
+  avaliacao: 'avaliação de nível no portal',
+  professor: 'definido pelo professor',
+};
 
 export interface StudentProfile {
   userId: string;
@@ -23,7 +35,8 @@ export interface StudentProfile {
 
 export interface ProfilePatch {
   level?: CefrLevel;
-  levelSource?: LevelSource;
+  /** O bot só grava estas origens; avaliação e professor vêm do portal. */
+  levelSource?: 'nivelamento' | 'observacao' | 'manual';
   frequentErrors?: string[];
   studiedTopics?: string[];
   goals?: string[];

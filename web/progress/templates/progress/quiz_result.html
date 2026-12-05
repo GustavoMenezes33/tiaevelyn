@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load portal %}
+{% block title %}Resultado {{ can_do.code }}{% endblock %}
+{% block content %}
+<div class="sheet">
+  <span class="margin-note"><strong>{{ can_do.code }}</strong>resultado</span>
+  <div class="section-head">
+    <h1>{{ can_do.description }}</h1>
+    <span class="grade {{ score|grade_class }}" style="font-size:3rem">{{ score }}</span>
+  </div>
+  {% if status %}<p>Meta {{ can_do.code }}: <span class="mark {{ status.status }}">{{ status.status|mark_label }}</span>, {{ status.evidences }} de {% rule 'CAN_DO_MIN_EVIDENCES' %} atividades.</p>{% endif %}
+  <div style="margin-top:1.5rem">
+  {% for a in answers %}
+    <div class="question">
+      <p style="font-size:var(--t-md)">{{ forloop.counter }}. <span lang="en">{{ a.q.statement }}</span></p>
+      {% for opt in a.q.options %}
+        <div class="option {% if forloop.counter0 == a.q.correct_index %}right{% elif forloop.counter0 == a.chosen %}wrong{% endif %}"><span lang="en">{{ opt }}</span>{% if forloop.counter0 == a.chosen and forloop.counter0 != a.q.correct_index %}<span class="visually-hidden"> (sua resposta, errada)</span>{% endif %}</div>
+      {% endfor %}
+      {% if a.q.explanation %}<p class="hand" style="font-size:1.15rem;margin-top:.5rem">{{ a.q.explanation }}</p>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="{% url 'track' %}?nivel={{ can_do.level }}">Voltar à trilha</a>
+    <a class="btn quiet" href="{% url 'quiz' can_do.code %}">Refazer o quiz</a>
+  </div>
+</div>
+{% endblock %}

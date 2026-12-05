@@ -3,3 +3,10 @@ dist/
 data/
 tmp/
 .env
+
+# Portal Django
+.venv/
+__pycache__/
+*.pyc
+web/dev.sqlite3
+web/staticfiles/

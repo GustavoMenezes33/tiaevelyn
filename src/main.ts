@@ -2,6 +2,9 @@ import fs from 'node:fs';
 import { Config } from './config/Config.js';
 import { Database } from './memory/Database.js';
 import { MemoryManager } from './memory/MemoryManager.js';
+import { SqliteStudentStore } from './memory/SqliteStudentStore.js';
+import { PortalStudentStore } from './memory/PortalStudentStore.js';
+import { PortalClient } from './api/PortalClient.js';
 import { ProviderFactory } from './llm/ProviderFactory.js';
 import { ToolFactory } from './tools/ToolFactory.js';
 import { SkillLoader } from './skills/SkillLoader.js';
@@ -31,7 +34,12 @@ async function main(): Promise<void> {
   fs.mkdirSync(config.skillsDir, { recursive: true });
 
   const database = Database.getInstance(config.dbPath);
-  const memory = new MemoryManager(database, config.memoryWindowSize, config.llmProvider);
+  // Com o portal configurado, perfil, vocabulário e progresso ficam no PostgreSQL (via API do Django).
+  const studentStore = config.portalApiUrl
+    ? new PortalStudentStore(new PortalClient(config.portalApiUrl, config.portalApiToken))
+    : new SqliteStudentStore(database.connection);
+  logger.info(config.portalApiUrl ? `Portal: ${config.portalApiUrl}` : 'Portal desligado: perfil e vocabulário no SQLite local.');
+  const memory = new MemoryManager(database, studentStore, config.memoryWindowSize, config.llmProvider);
 
   const providers = new ProviderFactory(config);
   const llm = providers.createWithFallback(config.llmProvider, config.fallbackProviders);

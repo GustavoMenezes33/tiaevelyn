@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Revisão{% endblock %}
+{% block content %}
+<div class="sheet">
+  <div class="section-head"><h1>Revisão</h1><a href="{% url 'vocabulary' %}">Ver o caderno ({{ vocab_count }} palavra{{ vocab_count|pluralize }})</a></div>
+  <p class="lede">Quanto mais fácil for lembrar, mais tempo a palavra demora a voltar.</p>
+  {% include "progress/_review_card.html" %}
+</div>
+{% endblock %}

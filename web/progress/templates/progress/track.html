@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Trilha {{ level }}{% endblock %}
+{% block content %}
+<div class="sheet">
+  <h1 class="section-title">Trilha do {{ level }}</h1>
+  <p class="lede">O que você precisa conseguir fazer em inglês neste nível, segundo o Quadro Europeu Comum de Referência (QECR). Pratique com a Tia Evelyn no Telegram ou nos quizzes daqui.</p>
+</div>
+<div style="margin-top:1.5rem">{% include "progress/_track.html" %}</div>
+{% endblock %}

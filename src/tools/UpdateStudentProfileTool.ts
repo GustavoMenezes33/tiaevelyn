@@ -8,8 +8,8 @@ import {
 
 /** O que a ferramenta precisa da memória (o MemoryManager atende). */
 export interface StudentProfileStore {
-  getProfile(userId: string): StudentProfile | null;
-  updateProfile(userId: string, patch: ProfilePatch): StudentProfile;
+  getProfile(userId: string): Promise<StudentProfile | null>;
+  updateProfile(userId: string, patch: ProfilePatch): Promise<StudentProfile>;
 }
 
 const MAX_ERRORS = 6;
@@ -62,7 +62,7 @@ export class UpdateStudentProfileTool extends BaseTool {
   }
 
   async execute(args: Record<string, unknown>, context: ToolExecutionContext): Promise<ToolResult> {
-    const current = this.store.getProfile(context.userId);
+    const current = await this.store.getProfile(context.userId);
     const patch: ProfilePatch = {};
     const notes: string[] = [];
 
@@ -71,9 +71,11 @@ export class UpdateStudentProfileTool extends BaseTool {
         throw new Error(`"nivel" deve ser um de: ${CEFR_LEVELS.join(', ')}.`);
       }
       const source = args.fonte === 'nivelamento' ? 'nivelamento' : 'observacao';
-      // O nível escolhido pelo aluno só é substituído por um novo teste, não por impressões da conversa.
-      if (current?.levelSource === 'manual' && source === 'observacao') {
-        notes.push(`nível mantido em ${current.level} (definido pelo próprio aluno)`);
+      // Nível escolhido pelo aluno, pelo professor ou por avaliação no portal só é substituído
+      // por um novo teste, não por impressões da conversa.
+      const protectedSources = ['manual', 'professor', 'avaliacao'];
+      if (current?.levelSource && protectedSources.includes(current.levelSource) && source === 'observacao') {
+        notes.push(`nível mantido em ${current.level} (${current.levelSource === 'manual' ? 'definido pelo próprio aluno' : current.levelSource === 'professor' ? 'definido pelo professor' : 'definido por avaliação'})`);
       } else {
         patch.level = args.nivel as CefrLevel;
         patch.levelSource = source;
@@ -102,7 +104,7 @@ export class UpdateStudentProfileTool extends BaseTool {
       throw new Error('Nenhum campo para atualizar. Envie nivel, erros_frequentes, temas_estudados, objetivos ou interesses.');
     }
 
-    const profile = Object.keys(patch).length ? this.store.updateProfile(context.userId, patch) : current;
+    const profile = Object.keys(patch).length ? await this.store.updateProfile(context.userId, patch) : current;
     const summary = [
       `nível: ${profile?.level ?? 'desconhecido'}`,
       `erros frequentes: ${profile?.frequentErrors.join('; ') || 'nenhum'}`,

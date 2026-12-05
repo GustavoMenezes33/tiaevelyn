@@ -1,0 +1,45 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Portal{% endblock %} · Tia Evelyn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% if user.is_authenticated %}
+  {% with url=request.resolver_match.url_name %}
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="wordmark" href="{% url 'home' %}">Tia Evelyn</a>
+      <nav class="nav" aria-label="Principal">
+        {% if student %}
+          <a href="{% url 'dashboard' %}" {% if url == 'dashboard' %}aria-current="page"{% endif %}>Painel</a>
+          <a href="{% url 'track' %}" {% if url == 'track' %}aria-current="page"{% endif %}>Trilha</a>
+          <a href="{% url 'review' %}" {% if url == 'review' or url == 'vocabulary' %}aria-current="page"{% endif %}>Revisão</a>
+          <a href="{% url 'history' %}" {% if url == 'history' %}aria-current="page"{% endif %}>Histórico</a>
+          <a href="{% url 'link_telegram' %}" {% if url == 'link_telegram' %}aria-current="page"{% endif %}>Telegram</a>
+        {% endif %}
+        {% if is_teacher %}
+          <a href="{% url 'teacher_students' %}" {% if 'teacher' in url %}aria-current="page"{% endif %}>Alunos</a>
+          <a href="{% url 'admin:index' %}">Administração</a>
+        {% endif %}
+        <a href="{% url 'password_change' %}" {% if url == 'password_change' %}aria-current="page"{% endif %}>Senha</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sair</button></form>
+      </nav>
+    </div>
+  </header>
+  {% endwith %}
+  {% endif %}
+  <main>
+    {% if messages %}
+      <ul class="notice" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

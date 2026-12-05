@@ -1,0 +1,35 @@
+{% load portal %}
+<div class="hero">
+  <ol class="stairs" aria-label="Níveis do QECR, do A1 ao C2">
+    {% for lv in levels %}
+      {% ladder_class lv progress.level as cls %}
+      <li class="step {{ cls }}"{% if cls == 'now' %} aria-current="step"{% endif %}>
+        {% if cls == 'now' %}
+          <svg class="step-ring" viewBox="0 0 100 76" aria-hidden="true"><path d="M80 15 C66 2 22 3 9 22 C-2 41 15 67 49 70 C81 73 98 56 93 34 C89 17 69 7 45 10"/></svg>
+        {% endif %}
+        {{ lv }}{% if cls == 'now' %}<span class="visually-hidden"> (nível atual)</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+
+  {% if not progress.has_level %}
+    <p class="hero-note">Ainda não sei o seu nível.</p>
+    <p class="hero-detail">Faça o <kbd>/nivelamento</kbd> com a Tia Evelyn no Telegram. Até lá, a trilha começa pelo A1.</p>
+  {% elif progress.next_level %}
+    {% if progress.test_unlocked %}
+      <p class="hero-note">Avaliação para o {{ progress.next_level }} liberada.</p>
+    {% else %}
+      <p class="hero-note">Faltam {{ progress.needed }} meta{{ progress.needed|pluralize }} para liberar a avaliação do {{ progress.next_level }}.</p>
+    {% endif %}
+    <div class="meter" role="progressbar" aria-label="Metas obrigatórias do {{ progress.level }}" aria-valuenow="{{ progress.percent }}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{ progress.percent }}%"></i></div>
+    <p class="hero-detail">
+      {{ progress.required_done }} de {{ progress.required_total }} metas obrigatórias do {{ progress.level }} cumpridas.
+      {% if progress.test_unlocked and not teacher_view %}
+        Peça à Tia Evelyn no Telegram: “quero fazer a avaliação para o {{ progress.next_level }}”. Com nota {% rule 'PASSING_SCORE' %} ou mais, você sobe.
+      {% endif %}
+    </p>
+  {% else %}
+    <p class="hero-note">Você chegou ao C2.</p>
+    <p class="hero-detail">{{ progress.required_done }} de {{ progress.required_total }} metas do C2 cumpridas.</p>
+  {% endif %}
+</div>

@@ -21,7 +21,8 @@ Alguns pedidos que eu entendo:
 
 Comandos:
 /nivelamento — teste rápido para descobrir seu nível (A1 a C2)
-/nivel — mostra seu nível e pontos de atenção (/nivel B1 para ajustar)
+/nivel — mostra seu nível, progresso na trilha e pontos de atenção (/nivel B1 para ajustar)
+/vincular 123456 — liga o Telegram à sua conta do portal web
 /nova — começa uma conversa nova (esquece o contexto atual)
 /ajuda — mostra esta mensagem`;
 
@@ -63,6 +64,7 @@ export class TelegramBot {
     this.bot.command(['nova', 'reset'], (ctx) => this.input.handleReset(ctx));
     this.bot.command('nivelamento', (ctx) => this.input.handlePlacement(ctx));
     this.bot.command('nivel', (ctx) => this.input.handleLevel(ctx));
+    this.bot.command('vincular', (ctx) => this.input.handleLink(ctx));
 
     this.bot.on('message:text', (ctx) => this.input.handleText(ctx));
     this.bot.on('message:document', (ctx) => this.input.handleDocument(ctx));

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Caderno{% endblock %}
+{% block content %}
+<div class="sheet">
+  <div class="section-head"><h1>Caderno de vocabulário</h1><a class="btn primary" href="{% url 'review' %}">Revisar agora</a></div>
+</div>
+<ul class="entries" style="margin-top:1.5rem">
+  {% for v in page %}
+  <li class="entry">
+    <span class="margin-note"><strong>{% if v.due_at <= now %}hoje{% else %}{{ v.due_at|date:"d/m" }}{% endif %}</strong>revisão</span>
+    <div class="entry-body">
+      <p lang="en"><b>{{ v.term }}</b></p>
+      {% if v.example %}<p class="small soft" lang="en"><i>{{ v.example }}</i></p>{% endif %}
+    </div>
+    <span class="entry-mark hand" style="font-size:1.2rem">{{ v.meaning }}</span>
+  </li>
+  {% empty %}
+  <li class="entry"><span class="margin-note"></span><div class="entry-body soft">O caderno está vazio. As palavras que a Tia Evelyn ensinar no Telegram aparecem aqui.</div></li>
+  {% endfor %}
+</ul>
+{% if page.has_other_pages %}
+<div class="actions">
+  {% if page.has_previous %}<a class="btn quiet" href="?page={{ page.previous_page_number }}">Página anterior</a>{% endif %}
+  <span class="soft small">Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn quiet" href="?page={{ page.next_page_number }}">Próxima página</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
