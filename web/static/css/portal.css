@@ -29,8 +29,9 @@
   color-scheme: light;
 }
 
+/* Tema escuro: pelo sistema (automático) ou pelo botão. Os dois blocos devem ter os mesmos valores. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #121829;
     --paper-2: #1a2238;
     --ink: #e6eaf4;
@@ -44,6 +45,21 @@
     --graphite: #8e97ab;
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --paper: #121829;
+  --paper-2: #1a2238;
+  --ink: #e6eaf4;
+  --ink-soft: #a3aec8;
+  --blue: #93a8ff;
+  --blue-ink: #111a33;
+  --rule: #2a3553;
+  --pen: #ff7584;
+  --marker: rgba(255, 231, 102, 0.28);
+  --marker-ink: #fff6c4;
+  --graphite: #8e97ab;
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -88,6 +104,17 @@ a:hover { text-decoration-thickness: 2px; }
 .nav a:hover, .nav button:hover { color: var(--ink); }
 .nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--pen); }
 .nav form { margin: 0; }
+
+/* botão de tema: o mesmo do admin do Django (automático, claro, escuro) */
+.theme-toggle { cursor: pointer; border: 0; padding: 0; background: none; line-height: 0; }
+.nav .theme-toggle { align-self: center; padding: 0; border: 0; }
+.theme-toggle svg { display: none; width: 1.5rem; height: 1.5rem; fill: var(--ink-soft); color: var(--paper); } /* color = fundo do ícone */
+.theme-toggle:hover svg { fill: var(--ink); }
+.theme-toggle .visually-hidden, .base-svgs { display: none; }
+[data-theme="auto"] .theme-toggle :is(.theme-icon-when-auto, .theme-label-when-auto),
+[data-theme="light"] .theme-toggle :is(.theme-icon-when-light, .theme-label-when-light),
+[data-theme="dark"] .theme-toggle :is(.theme-icon-when-dark, .theme-label-when-dark) { display: block; }
+.theme-corner { max-width: 72rem; margin: 0 auto; padding: 0.75rem 16px 0; display: flex; justify-content: flex-end; }
 
 /* ---------------------------------------------------------------- a folha (margem + corpo) */
 

@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Portal{% endblock %} · Tia Evelyn</title>
+  {# Mesmo script do admin: sem defer, para aplicar o tema antes de a página aparecer. #}
+  <script src="{% static 'admin/js/theme.js' %}"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&display=swap">
@@ -30,10 +32,13 @@
         {% endif %}
         <a href="{% url 'password_change' %}" {% if url == 'password_change' %}aria-current="page"{% endif %}>Senha</a>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sair</button></form>
+        {% include "admin/color_theme_toggle.html" %}
       </nav>
     </div>
   </header>
   {% endwith %}
+  {% else %}
+  <div class="theme-corner">{% include "admin/color_theme_toggle.html" %}</div>
   {% endif %}
   <main>
     {% if messages %}
@@ -41,5 +46,6 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+  {% include "_theme_icons.html" %}
 </body>
 </html>
